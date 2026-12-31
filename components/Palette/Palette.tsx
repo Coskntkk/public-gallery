@@ -1,69 +1,68 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 // Styles
 import styles from './Palette.module.css';
 // Components
 import ColorButton from '../ColorButton/ColorButton';
+import { PALETTES, loadPaletteId, savePaletteId } from '@/lib/palettes';
 // Types
 type PaletteProps = {
-    setCurrentColor: React.Dispatch<React.SetStateAction<string>>,
-    setPixels: React.Dispatch<React.SetStateAction<string[]>>,
+    /** The color the pencil and the fill use, `#rrggbb`. */
+    color: string;
+    onColor: (color: string) => void;
 };
 
-const Palette = ({ setCurrentColor, setPixels }: PaletteProps) => {
+// The swatches. Changing the palette only changes what is offered here:
+// the drawing and the current color stay as they are.
+const Palette = ({ color, onColor }: PaletteProps) => {
     // States
-    const [colors, setColors] = useState<string[]>([
-        '#000000',
-        '#9d9d9d',
-        '#ffffff',
-        '#be2633',
-        '#e06f8b',
-        '#493c2b',
-        '#a46422',
-        '#eb8931',
-        '#f7e26b',
-        '#2f484e',
-        '#44891a',
-        '#a3ce27',
-        '#1b2632',
-        '#005784',
-        '#31a2f2',
-        '#b2dcef',
-    ]);
-    const [customColor, setCustomColor] = useState<string>('#ffffff');
+    // Only ever rendered in the browser (see Create), so storage can be read right away.
+    const [paletteId, setPaletteId] = useState<string>(() => loadPaletteId());
+    const palette = PALETTES.find((item) => item.id === paletteId) ?? PALETTES[0];
     // Handlers
-    const handleColorClick = (color: string) => {
-        setCurrentColor(color);
-    }
-    const handleAddCustomColor = (color: string) => {
-        setCurrentColor(color);
-        setCustomColor(color);
+    const handlePalette = (id: string) => {
+        setPaletteId(id);
+        savePaletteId(id);
     };
 
     return (
         <div className={styles.palette}>
-            <div className={styles.colors}>
-                {colors.map((color, index) => (
-                    <ColorButton key={index} color={color} onClick={() => handleColorClick(color)} />
+            <div className={styles.header}>
+                <label htmlFor="palette" className="eyebrow">
+                    Colors
+                </label>
+                <select
+                    id="palette"
+                    value={palette.id}
+                    onChange={(e) => handlePalette(e.target.value)}
+                    className={styles.select}
+                    title="Choose a palette"
+                >
+                    {PALETTES.map((item) => (
+                        <option key={item.id} value={item.id}>
+                            {item.name}
+                        </option>
+                    ))}
+                </select>
+            </div>
+            <div className={styles.colors} role="group" aria-label={`${palette.name} palette`}>
+                {palette.colors.map((swatch) => (
+                    <ColorButton key={swatch} color={swatch} selected={swatch === color} onClick={() => onColor(swatch)} />
                 ))}
             </div>
-            <div className={styles.palette__tools}>
-                <div className={styles.palette__custom}>
-                    Custom Color
-                    <div className={styles.palette__custom__color}>
-                        <input type="color" onChange={(e) => handleAddCustomColor(e.target.value)} className={styles.palette__input} />
-                        <ColorButton color={customColor} onClick={() => handleColorClick(customColor)} />
-                    </div>
-                </div>
-                <div className={styles.palette__custom}>
-                    Tools
-                    <div className={styles.palette__tools__btns}>
-                        <button className={styles.palette__btn} onClick={() => handleColorClick("#FFFFFF")}><i className="fa-solid fa-eraser fa-2x"></i></button>
-                        <button className={styles.palette__btn} onClick={() => setPixels(new Array(100).fill('#ffffff'))}><i className="fa-regular fa-file fa-2x"></i></button>
-                    </div>
-                </div>
-            </div>
+            <label className={styles.custom}>
+                {/* Shows the current color, whether it came from a swatch, the picker or this input. */}
+                <input
+                    type="color"
+                    value={color}
+                    onChange={(e) => onColor(e.target.value.toLowerCase())}
+                    className={styles.custom__input}
+                />
+                <span>
+                    Custom color <span className={styles.custom__value}>{color}</span>
+                </span>
+            </label>
         </div>
-    )
-}
+    );
+};
 
-export default Palette
+export default Palette;

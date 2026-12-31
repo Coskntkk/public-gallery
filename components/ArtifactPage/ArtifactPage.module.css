@@ -1,19 +1,18 @@
 .artifactPage {
     display: flex;
     flex-direction: column;
-    height: 100%;
-    width: 25%;
-    margin: 3rem auto;
+    gap: 2rem;
 }
 
-@media screen and (max-width: 768px) {
-    .artifactPage {
-        width: 70%;
-    }
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    font-family: var(--font-display);
+    color: var(--muted);
 }
 
-@media screen and (max-width: 480px) {
-    .artifactPage {
-        width: 90%;
-    }
+.back:hover {
+    color: var(--accent-bright);
 }

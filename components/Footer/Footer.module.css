@@ -1,37 +1,29 @@
 .footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    background-color: #222831;
-    color: #D65A31;
-    padding: 1rem;
-    height: 5%;
-    width: 100%;
-    bottom: 0;
-    position: fixed;
+    background-color: var(--ink);
+    border-top: var(--px) solid var(--ink-deep);
+    color: var(--muted);
+    font-size: 0.875rem;
 }
 
 .footer__links {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    width: 50%;
+    justify-content: center;
+    gap: 0.25rem 1.5rem;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0.875rem 1rem;
+}
+
+.footer__links a {
+    color: var(--accent-bright);
 }
 
 .footer__links a:hover {
-    color: #EEEEEE;
+    color: var(--paper);
 }
 
-@media screen and (max-width: 768px) {
-    .footer__links {
-        display: flex;
-        width: 80%;
-    }
-}
-
-@media screen and (max-width: 480px) {
-    .footer__links {
-        display: flex;
-        width: 100%;
-    }
+.footer__links .footer__coffee {
+    color: var(--warn);
 }

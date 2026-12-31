@@ -2,54 +2,39 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    height: 100%;
-    width: 20%;
-    margin: 0 auto;
+    gap: 1.5rem;
+    padding-top: 1rem;
     text-align: center;
 }
 
-.final__image {
-    width: 320px;
-    object-fit: cover;
+.title {
+    font-size: 2.25rem;
+    color: var(--accent);
 }
 
-.final__btn {
-    border: 1px solid #000000;
-    background-color: #d65a31;
-    border-radius: 4px;
-    padding: .5rem;
-    font-size: large;
-    cursor: pointer;
-    width: 100%;
-    margin-bottom: .5rem;
+.image {
+    width: min(18rem, 80%);
 }
 
-.final__content__text {
-    font-size: large;
-    font-weight: bold;
-    margin: .25rem 0;
+.text {
+    font-size: 1.125rem;
+    font-weight: 700;
 }
 
-.final__tweet__btn {
-    border: 1px solid #000000;
-    background-color: #1da1f2;
-    border-radius: 1em;
-    padding: .5rem;
-    font-size: large;
-    cursor: pointer;
-    width: fit-content;
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: min(18rem, 100%);
 }
 
-@media screen and (max-width: 768px) {
-    .final {
-        width: 50%;
-    }
+.share {
+    margin-top: 0.5rem;
+    color: var(--accent-bright);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
 }
 
-@media screen and (max-width: 480px) {
-    .final {
-        width: 90%;
-        padding-bottom: 3rem;
-    }
+.share:hover {
+    color: var(--paper);
 }

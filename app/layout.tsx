@@ -4,7 +4,7 @@ import './globals.css';
 import styles from './layout.module.css';
 import Navbar from '@/components/Navbar/Navbar';
 import Footer from '@/components/Footer/Footer';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, SITE_CARD } from '@/lib/site';
 
 // latin-ext: artwork names are often Turkish.
 const bodyFont = Quicksand({ subsets: ['latin', 'latin-ext'], display: 'swap', variable: '--font-body' });
@@ -14,8 +14,9 @@ export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
     title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
     description: SITE_DESCRIPTION,
-    openGraph: { siteName: SITE_NAME, type: 'website', images: ['/logo.png'] },
-    twitter: { card: 'summary' },
+    // Pages that set their own `openGraph` (an artwork's page) replace this one whole.
+    openGraph: { siteName: SITE_NAME, type: 'website', images: [SITE_CARD] },
+    twitter: { card: 'summary_large_image' },
 };
 
 export const viewport: Viewport = {

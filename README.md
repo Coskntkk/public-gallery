@@ -46,6 +46,7 @@ An artwork is its pixel data, not a picture: `size` (pixels per side) and `pixel
 | `/gallery/<id>/image.png?w=320` | any width up to 1024px |
 | `/gallery/<id>/image.png?card=1` | 1200x630 social preview |
 | `...&download=1` | the same picture as a file named after the artwork |
+| `/card.png` | 1200x630 social preview of the site itself: the latest eight artworks, framed |
 
 
 ## Migrating works from before the remaster

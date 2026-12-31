@@ -83,6 +83,11 @@ export function renderPng(pixels: string, size: number, options: RenderOptions):
         row.copy(raw, y * stride);
     }
 
+    return encode(raw, width, height);
+}
+
+/** Wraps scanlines (a filter byte, then RGB triples, per row) into a PNG file. */
+function encode(raw: Buffer, width: number, height: number): Buffer {
     const header = Buffer.alloc(13);
     header.writeUInt32BE(width, 0);
     header.writeUInt32BE(height, 4);
@@ -94,4 +99,73 @@ export function renderPng(pixels: string, size: number, options: RenderOptions):
         chunk('IDAT', deflateSync(raw, { level: 9 })),
         chunk('IEND', Buffer.alloc(0)),
     ]);
+}
+
+type WallOptions = {
+    width: number;
+    height: number;
+    columns: number;
+    rows: number;
+    /** Side of one artwork in output pixels; a multiple of every artwork size keeps pixels square. */
+    art: number;
+    /** Borders around each artwork, from the outside in. */
+    frame: { color: string; width: number }[];
+    /** Canvas color, `#rrggbb`. */
+    background: string;
+    /** What a frame without an artwork holds, `#rrggbb`. */
+    empty: string;
+};
+
+/**
+ * Renders a wall of framed artworks, row by row, evenly spaced on the canvas.
+ * Frames beyond the last artwork stay empty.
+ */
+export function renderWallPng(tiles: { pixels: string; size: number }[], options: WallOptions): Buffer {
+    const { width, height, columns, rows, art } = options;
+    const stride = 1 + width * 3; // leading filter byte
+    const raw = Buffer.alloc(stride * height);
+    const fill = (x0: number, y0: number, w: number, h: number, color: string) => {
+        const [r, g, b] = hexToRgb(color);
+        for (let y = Math.max(0, y0); y < Math.min(height, y0 + h); y++) {
+            for (let x = Math.max(0, x0); x < Math.min(width, x0 + w); x++) {
+                const at = y * stride + 1 + x * 3;
+                raw[at] = r;
+                raw[at + 1] = g;
+                raw[at + 2] = b;
+            }
+        }
+    };
+    fill(0, 0, width, height, options.background);
+
+    const border = options.frame.reduce((sum, part) => sum + part.width, 0);
+    const outer = art + 2 * border;
+    // The same gap between frames and, at least, around them.
+    const gapX = Math.floor((width - columns * outer) / (columns + 1));
+    const gapY = Math.floor((height - rows * outer) / (rows + 1));
+    const left = Math.floor((width - columns * outer - (columns - 1) * gapX) / 2);
+    const top = Math.floor((height - rows * outer - (rows - 1) * gapY) / 2);
+
+    for (let slot = 0; slot < columns * rows; slot++) {
+        let x = left + (slot % columns) * (outer + gapX);
+        let y = top + Math.floor(slot / columns) * (outer + gapY);
+        let side = outer;
+        for (const part of options.frame) {
+            fill(x, y, side, side, part.color);
+            x += part.width;
+            y += part.width;
+            side -= 2 * part.width;
+        }
+        fill(x, y, art, art, options.empty);
+        const tile = tiles[slot];
+        if (!tile) continue;
+        const scale = Math.max(1, Math.floor(art / tile.size));
+        const inset = Math.floor((art - tile.size * scale) / 2);
+        for (let py = 0; py < tile.size; py++) {
+            for (let px = 0; px < tile.size; px++) {
+                const at = (py * tile.size + px) * 6;
+                fill(x + inset + px * scale, y + inset + py * scale, scale, scale, tile.pixels.slice(at, at + 6));
+            }
+        }
+    }
+    return encode(raw, width, height);
 }

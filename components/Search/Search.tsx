@@ -1,29 +1,33 @@
-import React from 'react';
+import Form from 'next/form';
 // Styles
 import styles from './Search.module.css';
+// Components
+import PixelIcon from '../PixelIcon/PixelIcon';
 // Types
+import { LIMITS } from '@/lib/types';
 type SearchProps = {
     keyword: string;
-    setKeyword: (keyword: string) => void;
-    refresh: boolean;
-    setRefresh: (refresh: boolean) => void;
-}
+};
 
-const Search = ({ keyword, setKeyword, refresh, setRefresh }: SearchProps) => {
+// A plain GET form: Enter works, the search lives in the URL (/gallery?q=...)
+// and a new search always starts from the first page.
+const Search = ({ keyword }: SearchProps) => {
     return (
-        <div className={styles.search}>
+        <Form action="/gallery" className={styles.search} key={keyword}>
             <input
                 type="text"
-                placeholder="Search..."
-                value={keyword}
-                className={styles.search__input}
-                onChange={(e) => setKeyword(e.target.value)}
+                name="q"
+                placeholder="Name, author, description"
+                aria-label="Search the gallery"
+                defaultValue={keyword}
+                maxLength={LIMITS.keyword}
+                className={`field ${styles.input}`}
             />
-            <button onClick={() => setRefresh(!refresh)} className={styles.search__button}>
-                <i className="fas fa-search"></i>
+            <button type="submit" aria-label="Search" title="Search" className={`btn ${styles.button}`}>
+                <PixelIcon name="search" />
             </button>
-        </div>
-    )
-}
+        </Form>
+    );
+};
 
-export default Search
+export default Search;

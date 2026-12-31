@@ -1,47 +1,73 @@
-.create {
+.editor {
+    display: grid;
+    grid-template-columns: auto 18.5rem;
+    justify-content: center;
+    align-items: start;
+    gap: 2.5rem;
+    padding-top: 0.5rem;
+}
+
+.stage {
     display: flex;
     flex-direction: column;
     align-items: center;
-    height: 100%;
-    width: 100vw;
-    padding: 1rem;
+    gap: 1.25rem;
 }
 
-.canvas {
-    width: 20em;
-    height: 20em;
-    border: 1px solid #d65a31;
-    /* overflow: hidden; */
-    box-sizing: content-box;
+/* Same footprint as the canvas, shown for the instant before the editor starts. */
+.placeholder {
+    width: min(30rem, calc(100vw - 1.5rem - 2 * var(--px)));
+    aspect-ratio: 1;
+    background-color: #ffffff;
+    outline: var(--px) solid var(--ink-deep);
 }
 
-.complete__btn {
-    border: 1px solid #000000;
-    background-color: #d65a31;
-    border-radius: 4px;
-    padding: 1rem;
-    font-size: large;
-    cursor: pointer;
-    width: max-content;
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-height: 1px;
 }
 
-@media screen and (max-width: 768px) {
-    .create {
-        height: 100%;
+.hint,
+.error {
+    max-width: 30rem;
+    text-align: center;
+    font-size: 0.9375rem;
+}
+
+.hint {
+    color: var(--muted);
+}
+
+.error {
+    color: var(--warn);
+    font-weight: 700;
+}
+
+.finish {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+@media (max-width: 860px) {
+    .editor {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 1.25rem;
+        padding-top: 0;
     }
-    .canvas {
-        width: 20em;
-        height: 20em;
+    .stage {
+        gap: 0.875rem;
     }
-}
-
-@media screen and (max-width: 480px) {
-    .canvas {
-        width: 20em;
-        height: 20em;
-        margin-top: 0;
+    .side {
+        align-items: center;
+        gap: 1.25rem;
+        width: 100%;
     }
-    .create {
-        padding-bottom: 3rem;
+    .finish {
+        align-items: center;
     }
 }

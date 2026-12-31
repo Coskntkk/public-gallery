@@ -1,39 +1,14 @@
-import React from 'react';
+import { memo } from 'react';
 // Styles
 import styles from './Pixel.module.css';
 // Types
 type PixelProps = {
-    currentColor: string,
-    pixel: string,
-    pixels: string[],
-    setPixels: React.Dispatch<React.SetStateAction<string[]>>,
-    index: number,
-    isCreating: boolean
+    color: string;
 };
 
-const Pixel = ({ currentColor, pixel, pixels, setPixels, index, isCreating }: PixelProps) => {
-    // Handlers
-    const handlePixelClick = () => {
-        if (isCreating) {
-            const newPixels = [...pixels];
-            newPixels[index] = currentColor;
-            setPixels(newPixels);
-        }
-    }
-    const checkIfMouseDown = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-        if (e.buttons === 1) {
-            handlePixelClick();
-        }
-    }
+// One cell of the drawing canvas. Drawing itself is handled by the Canvas around it.
+const Pixel = ({ color }: PixelProps) => {
+    return <div className={styles.pixel} style={{ backgroundColor: color }} />;
+};
 
-    return (
-        <div
-            className={styles.pixel}
-            style={{ backgroundColor: pixel }}
-            onMouseDown={handlePixelClick}
-            onMouseEnter={checkIfMouseDown}
-        />
-    )
-}
-
-export default Pixel
+export default memo(Pixel);

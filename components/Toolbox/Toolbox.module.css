@@ -1,0 +1,50 @@
+.toolbox {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+/* A square button holding one icon. */
+.tool {
+    width: 2.75rem;
+    padding: 0;
+}
+
+.tool[aria-pressed='true'] {
+    background-color: var(--accent);
+    color: var(--ink-deep);
+}
+
+@media (max-width: 860px) {
+    /* Under the canvas: the groups sit side by side without their headings
+       (each group keeps its accessible name), wrapping when they must. */
+    .toolbox {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem 0.75rem;
+    }
+    .section > :global(.eyebrow) {
+        display: none;
+    }
+    .buttons {
+        gap: 0.125rem;
+        flex-wrap: nowrap;
+    }
+    .tool {
+        width: 2.5rem;
+        min-height: 2.5rem;
+    }
+}

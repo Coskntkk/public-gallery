@@ -1,82 +1,66 @@
-import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 // Styles
 import styles from './Gallery.module.css';
 // Components
 import Artifact from '../Artifact/Artifact';
-import Link from 'next/link';
 import Search from '../Search/Search';
 import Pagination from '../Pagination/Pagination';
-import Loading from '../Loading/Loading';
 // Types
-import type ArtifactType from '../../@types/artifact';
-// Services
-import ArtifactService from '../../services/ArtifactService';
+import type { ArtifactType } from '@/lib/types';
+type GalleryProps = {
+    artifacts: ArtifactType[];
+    total: number;
+    page: number;
+    totalPages: number;
+    keyword: string;
+};
 
-const Gallery = () => {
-    // States
-    const [loading, setLoading] = useState<boolean>(true);
-    const [currentPage, setCurrentPage] = useState<number>(1);
-    const [totalPages, setTotalPages] = useState<number>(0);
-    const [numberOfArtifacts, setNumberOfArtifacts] = useState<number>(0);
-    const [keyword, setKeyword] = useState<string>('');
-    const [refresh, setRefresh] = useState<boolean>(false);
-    const [artifacts, setArtifacts] = useState<ArtifactType[]>([]);
-    // Effects
-    const getArtifacts = async () => {
-        setLoading(true);
-        ArtifactService.getAllArtifacts({ page: currentPage, keyword })
-            .then((res) => {
-                const items = res.data as ArtifactType[];
-                let totalItems = res.total as number;
-                setNumberOfArtifacts(totalItems);
-                setArtifacts(items);
-                setTotalPages(Math.ceil(totalItems / 8));
-            })
-            .catch((error) => {
-                console.log(error);
-            })
-            .finally(() => {
-                setLoading(false);
-                setKeyword('');
-            });
-    }
-    useEffect(() => {
-        getArtifacts();
-    }, [currentPage, refresh]);
+const Gallery = ({ artifacts, total, page, totalPages, keyword }: GalleryProps) => {
+    const noun = total === 1 ? 'artwork' : 'artworks';
 
     return (
-        loading ?
-            <Loading /> :
-            <div className={styles.gallery}>
-                <h1>Gallery</h1>
-                <div className={styles.gallery__container}>
-                    <div className={styles.gallery__info}>
-                        <Search keyword={keyword} setKeyword={setKeyword} refresh={refresh} setRefresh={setRefresh} />
-                        <p className={styles.gallery__container__count}><span className={styles.orange}>{numberOfArtifacts}</span> item/s found</p>
-                    </div>
-                    <div className={styles.gallery__frame}>
-                        {/* if artifacts is empty */}
-                        {artifacts.length === 0 ?
-                            <div className={styles.gallery__empty}>
-                                <h2>No artifacts found</h2>
-                                <Link href="/create" className={styles.gallery__empty__link}>
-                                    Create one
+        <div className={styles.gallery}>
+            <header className={styles.header}>
+                <div>
+                    <h1 className={styles.title}>Gallery</h1>
+                    <p className={styles.count}>
+                        {keyword ? (
+                            <>
+                                <span className={styles.number}>{total}</span> {noun} found for “{keyword}” ·{' '}
+                                <Link href="/gallery" className={styles.link}>
+                                    show all
                                 </Link>
-                            </div> :
-                            artifacts.map((artifact) => (
-                                <div className={styles.gallery__artifact} key={artifact.id}>
-                                    <div className={styles.gallery__artifact__container}>
-                                        <Link href={`/gallery/${artifact.id}`}>
-                                            <Artifact artifact={artifact} />
-                                        </Link>
-                                    </div>
-                                </div>
-                            ))}
-                    </div>
-                    <Pagination currentPage={currentPage} totalPages={totalPages} setCurrentPage={setCurrentPage} />
+                            </>
+                        ) : (
+                            <>
+                                <span className={styles.number}>{total}</span> {noun} on the wall
+                            </>
+                        )}
+                    </p>
                 </div>
-            </div>
-    )
-}
+                <Search keyword={keyword} />
+            </header>
 
-export default Gallery
+            {artifacts.length === 0 ? (
+                <div className={styles.empty}>
+                    <h2>No artworks found</h2>
+                    <Link href="/create" className="btn btn--primary">
+                        Create one
+                    </Link>
+                </div>
+            ) : (
+                <div className={styles.wall}>
+                    {artifacts.map((artifact, index) => (
+                        <Link href={`/gallery/${artifact.id}`} key={artifact.id} className={styles.spot}>
+                            <Artifact artifact={artifact} priority={index < 4} />
+                        </Link>
+                    ))}
+                </div>
+            )}
+
+            <Pagination currentPage={page} totalPages={totalPages} keyword={keyword} />
+        </div>
+    );
+};
+
+export default Gallery;

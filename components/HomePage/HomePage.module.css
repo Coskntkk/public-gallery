@@ -1,46 +1,113 @@
-@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500&display=swap');
-
 .homepage {
-    width: 100%;
-    height: 100%;
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+    align-items: center;
+    gap: 3.5rem;
+    padding: 1.5rem 0;
+}
+
+.intro {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    margin: 0 auto;
-    gap: 20px;
-    text-align: center;
+    align-items: flex-start;
+    gap: 1.25rem;
 }
 
 .title {
-    font-size: 48px;
+    font-size: clamp(2.75rem, 7vw, 4.5rem);
     font-weight: 700;
-    margin-bottom: 20px;
-    color: #D65A31;
+    line-height: 1;
+    color: var(--accent);
+    /* a hard, one-step shadow instead of a blur */
+    text-shadow: var(--px) var(--px) 0 var(--ink-deep);
 }
 
 .description {
-    font-size: 20px;
-    font-weight: 400;
-    margin-bottom: 20px;
-    font-family: 'Quicksand', sans-serif;
-    line-height: 1.5;
+    max-width: 30rem;
+    font-size: 1.1875rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 0.5rem;
 }
 
 .link {
-    color: #D65A31;
+    color: var(--accent-bright);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
 }
 
-@media screen and (max-width: 480px) {
-    .homepage h1 {
-        font-size: 24px;
-        margin-bottom: 0;
+.link:hover {
+    color: var(--paper);
+}
+
+/* The latest artworks, hung four by four. */
+.wall {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: calc(2 * var(--px));
+    padding: calc(2 * var(--px));
+    background-color: var(--ink-deep);
+    box-shadow: calc(2 * var(--px)) calc(3 * var(--px)) 0 var(--px) rgba(0, 0, 0, 0.28);
+}
+
+.tile,
+.spot {
+    display: block;
+    aspect-ratio: 1;
+    background-color: var(--ink);
+}
+
+.tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.tile:hover,
+.tile:focus-visible {
+    outline: var(--px) solid var(--accent-bright);
+    outline-offset: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.spot {
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    color: var(--wall-light);
+}
+
+.spot:hover {
+    color: var(--accent-bright);
+}
+
+.logo {
+    width: 100%;
+    max-width: 20rem;
+    height: auto;
+    justify-self: center;
+}
+
+@media (max-width: 860px) {
+    .homepage {
+        grid-template-columns: minmax(0, 30rem);
+        justify-content: center;
+        gap: 2.5rem;
+        padding: 0.5rem 0;
     }
-    .description {
-        font-size: 15px;
-        font-weight: 400;
-        margin-bottom: 20px;
-        font-family: 'Quicksand', sans-serif;
-        line-height: 1.5;
+    .intro {
+        align-items: center;
+        text-align: center;
+    }
+    .actions {
+        justify-content: center;
     }
 }

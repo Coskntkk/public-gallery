@@ -1,42 +1,56 @@
-import React from 'react';
-// Next
-import { useRouter } from 'next/router';
+'use client';
+
+import Link from 'next/link';
 // Styles
 import styles from './Final.module.css';
+// Components
+import PixelArt from '../PixelArt/PixelArt';
+import PixelIcon from '../PixelIcon/PixelIcon';
+import { downloadPng } from '@/lib/download';
+import { SITE_URL } from '@/lib/site';
 // Types
 type FinalProps = {
-    image: string;
-    imageId: string;
-    redirectUrl: string;
-    resetCreateHandler: () => void;
+    pixels: string[];
+    size: number;
+    /** The name the artwork was posted with; may be empty. */
+    name: string;
+    artifactId: string;
+    onReset: () => void;
 };
 
-const Final = ({ image, imageId, redirectUrl, resetCreateHandler }: FinalProps) => {
-    // Hooks
-    const router = useRouter();
+const Final = ({ pixels, size, name, artifactId, onReset }: FinalProps) => {
+    const tweetUrl =
+        'https://twitter.com/intent/tweet?' +
+        new URLSearchParams({
+            text: 'I just created an artwork on Public Gallery! Check it out!',
+            url: `${SITE_URL}/gallery/${artifactId}`,
+            hashtags: 'pixelart,publicgallery',
+        }).toString();
 
     return (
         <div className={styles.final}>
-            <h1>Congratulations!</h1>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={image} alt={"ScreenShot"} className={styles.final__image} />
-            <p className={styles.final__content__text}>Your art has been posted!</p>
-            <button className={styles.final__btn} onClick={() => router.push(redirectUrl)}>View</button>
-            <button className={styles.final__btn} onClick={() => router.push('/gallery')}>Explore Gallery</button>
-            <button className={styles.final__btn} onClick={resetCreateHandler}>Create Another</button>
-            <br />
-            <a
-                className={styles.final__tweet__btn}
-                href={"https://twitter.com/intent/tweet?text=" + `I just created an artwork on Public Gallery! Check it out! ` + `&url=https://100px-gallery.vercel.app/gallery/${imageId} ` + "&hashtags=pixelart,publicgallery"}
-                target="_blank"
-                rel="noreferrer"
-                data-size="large"
-            >
-                <i className="fa-brands fa-twitter"></i>
-                Tweet
-            </a>
+            <h1 className={styles.title}>Congratulations!</h1>
+            <PixelArt colors={pixels} size={size} label="Your artwork" className={`frame ${styles.image}`} />
+            <p className={styles.text}>Your art has been posted!</p>
+            <div className={styles.actions}>
+                <Link className="btn btn--primary btn--block" href={`/gallery/${artifactId}`}>
+                    View
+                </Link>
+                <Link className="btn btn--block" href="/gallery">
+                    Explore Gallery
+                </Link>
+                <button className="btn btn--block" onClick={() => downloadPng(pixels, size, name)}>
+                    <PixelIcon name="download" size={12} /> Download PNG
+                </button>
+                <button className="btn btn--block" onClick={onReset}>
+                    Create Another
+                </button>
+                <a className={styles.share} href={tweetUrl} target="_blank" rel="noreferrer">
+                    Share it in a tweet
+                </a>
+            </div>
         </div>
-    )
-}
+    );
+};
 
-export default Final
+export default Final;
